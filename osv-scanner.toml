@@ -5,3 +5,22 @@ reason = "braces is a dev dependency and is not used at runtime"
 [[IgnoredVulns]]
 id = "GHSA-hp3w-g68c-fv3c"
 reason = "sprintf-js is a dev dependency and is not used at runtime"
+
+# Vulnerabilities in dev-only transitive dependencies (jest -> glob, minimatch).
+# These packages are never bundled into dist/ and do not affect the action runtime.
+
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c"
+reason = "glob is a transitive dep of jest (dev-only), not bundled into dist"
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+reason = "glob is a transitive dep of jest (dev-only), not bundled into dist"
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+reason = "minimatch is a transitive dep of jest/ts-jest (dev-only), not bundled into dist"
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+reason = "minimatch is a transitive dep of jest/ts-jest (dev-only), not bundled into dist
