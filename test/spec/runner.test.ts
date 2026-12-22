@@ -67,7 +67,7 @@ describe("early-exit conditions", () => {
 
     await run();
 
-    expect(core.error).toHaveBeenCalledWith("No GitHub token provided");
+    expect(core.error).toHaveBeenCalledWith("github-token input is empty — aborting");
     expect(fg).not.toHaveBeenCalled();
   });
 
@@ -110,7 +110,7 @@ describe("report processing", () => {
 
     expect(fs.readFile).not.toHaveBeenCalled();
     expect(mkOctokit).toHaveBeenCalledWith("token");
-    expect(core.info).toHaveBeenCalledWith("No published reports found");
+    expect(core.info).toHaveBeenCalledWith("No Allure summaries available to publish");
     expect(testUtils.gh.rest.issues.createComment).not.toHaveBeenCalled();
   });
 
@@ -334,8 +334,8 @@ describe("report processing", () => {
     const { body } = testUtils.gh.rest.issues.createComment.mock.calls[0][0];
     expect(body).not.toContain("Environments");
     expect(body).not.toContain("Artifacts used");
-    expect(core.info).toHaveBeenCalledWith(expect.stringContaining("[debug] Test result registry has unsupported shape"));
-    expect(core.info).toHaveBeenCalledWith(expect.stringContaining("[debug] Artifacts manifest parse error"));
+    expect(core.info).toHaveBeenCalledWith(expect.stringContaining("[debug] Allure registry JSON has an unexpected shape"));
+    expect(core.info).toHaveBeenCalledWith(expect.stringContaining("[debug] Could not parse Allure artifact manifest"));
   });
 
   test("debug mode prints structured diagnostics", async () => {
@@ -358,19 +358,19 @@ describe("report processing", () => {
 
     await run();
 
-    expect(core.info).toHaveBeenCalledWith("[debug] Allure Action diagnostics");
-    expect(core.info).toHaveBeenCalledWith("[debug] Summary files found: 1");
-    expect(core.info).toHaveBeenCalledWith("[debug] Parsed summaries: 1");
-    expect(core.info).toHaveBeenCalledWith("[debug] Summaries with checks: 1");
-    expect(core.info).toHaveBeenCalledWith("[debug] Checks in summaries: 2");
-    expect(core.info).toHaveBeenCalledWith("[debug] Unique checks to create: 2");
-    expect(core.info).toHaveBeenCalledWith("[debug] Unique check names: Lint, Security");
-    expect(core.info).toHaveBeenCalledWith("[debug] Quality gate file exists: false");
+    expect(core.info).toHaveBeenCalledWith("[debug] --- action runtime diagnostics ---");
+    expect(core.info).toHaveBeenCalledWith("[debug] summary files discovered: 1");
+    expect(core.info).toHaveBeenCalledWith("[debug] parsed summary entries: 1");
+    expect(core.info).toHaveBeenCalledWith("[debug] summaries carrying checks: 1");
+    expect(core.info).toHaveBeenCalledWith("[debug] total checks across summaries: 2");
+    expect(core.info).toHaveBeenCalledWith("[debug] deduped check items: 2");
+    expect(core.info).toHaveBeenCalledWith("[debug] deduped check names: Lint, Security");
+    expect(core.info).toHaveBeenCalledWith("[debug] quality-gate file present: false");
     expect(core.info).toHaveBeenCalledWith(
       '[debug] Summary "report1/summary.json": name="Test Suite 1", checks=2, checkNames=Lint, Security, remoteHref=https://example.com/report/',
     );
-    expect(core.info).toHaveBeenCalledWith('[debug] Creating check "Lint" with conclusion "success" from 1 source(s)');
-    expect(core.info).toHaveBeenCalledWith('[debug] Creating check "Security" with conclusion "failure" from 1 source(s)');
+    expect(core.info).toHaveBeenCalledWith('[debug] queueing check for: "Lint" with conclusion "success" from 1 source(s)');
+    expect(core.info).toHaveBeenCalledWith('[debug] queueing check for: "Security" with conclusion "failure" from 1 source(s)');
   });
 
   test("posts a section comment listing new tests when present", async () => {

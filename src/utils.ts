@@ -6,38 +6,38 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import * as nodePath from "node:path";
 import type {
-  ActionSummary,
-  CompatiblePluginSummary,
+  ProcessedSummary,
+  SummaryBlob,
   GateCommentOpts,
   GateResults,
   LinkedTestResult,
-  ReportArtifact,
+  Artifact,
   GateTestResult,
-  SummarySection,
+  SectionKey,
   TestRef,
   TestRegistry,
 } from "./types.js";
 
 // ─── constants ───────────────────────────────────────────────────────────────
 
-export const QUALITY_GATE_COMMENT_MARKER = "<!-- allure-quality-gate -->";
-export const SUMMARY_SECTION_MARKER_PREFIX = "<!-- allure-report-section:";
+export const GATE_COMMENT_TAG = "<!-- allure-quality-gate -->";
+export const SECTION_COMMENT_TAG = "<!-- allure-report-section:";
 
 const CHART_BASE = "https://allurecharts.qameta.workers.dev";
 const BODY_LIMIT = 60_000;
 const ANSI_RE = new RegExp(`${String.fromCharCode(27)}\\[[0-?]*[ -/]*[@-~]`, "g");
 const STAT_KEYS = ["passed", "failed", "broken", "skipped", "unknown"] as const;
-const FILTER_PARAMS: Record<SummarySection, string> = {
+const FILTER_PARAMS: Record<SectionKey, string> = {
   new: "transition=new",
   flaky: "flaky=true",
   retry: "retry=true",
 };
-const SECTION_META: Record<SummarySection, { heading: string; field: "newTests" | "flakyTests" | "retryTests" }> = {
+const SECTION_META: Record<SectionKey, { heading: string; field: "newTests" | "flakyTests" | "retryTests" }> = {
   new: { heading: "New Tests", field: "newTests" },
   flaky: { heading: "Flaky Tests", field: "flakyTests" },
   retry: { heading: "Retry Tests", field: "retryTests" },
 };
-const SECTION_ALIASES: Record<string, SummarySection> = {
+const SECTION_ALIASES: Record<string, SectionKey> = {
   "new": "new",
   "new-tests": "new",
   "flaky": "flaky",
@@ -55,7 +55,7 @@ const STAT_LABELS: Record<(typeof STAT_KEYS)[number], string> = {
 
 // ─── types ───────────────────────────────────────────────────────────────────
 
-export type ExistingComment = { id: number; body?: string | null };
+export type PriorComment = { id: number; body?: string | null };
 
 type Obj = Record<string, unknown>;
 type ErrSink = { onError?: (msg: string) => void };
@@ -87,7 +87,7 @@ export const mkOctokit = (token: string) => github.getOctokit(token);
 export const toUrlPath = (v: string): string => v.split(nodePath.sep).join("/");
 
 const markerOf = (body?: string | null): string | undefined => body?.split("\n", 1)[0];
-const locateByMarker = (list: ExistingComment[], marker: string): ExistingComment | undefined =>
+const locateByMarker = (list: PriorComment[], marker: string): PriorComment | undefined =>
   list.find((c) => c.body?.includes(marker));
 
 export const upsertComment = async (p: {
@@ -97,7 +97,7 @@ export const upsertComment = async (p: {
   issue_number: number;
   marker: string;
   body: string;
-  existingComments?: ExistingComment[];
+  existingComments?: PriorComment[];
 }): Promise<void> => {
   const { octokit, owner, repo, issue_number, marker, body, existingComments } = p;
   const full = `${marker}\n${body}`;
@@ -115,7 +115,7 @@ export const pruneComments = async (p: {
   octokit: ReturnType<typeof mkOctokit>;
   owner: string;
   repo: string;
-  existingComments: ExistingComment[];
+  existingComments: PriorComment[];
   prefix: string;
   keepMarkers?: Set<string>;
 }): Promise<void> => {
@@ -147,50 +147,50 @@ export const loadRegistry = async (
   try {
     const reg = JSON.parse(await readFile(file, "utf-8")) as Partial<TestRegistry>;
     if (!reg.byId || typeof reg.byId !== "object" || Array.isArray(reg.byId)) {
-      opts.onError?.(`Test result registry has unsupported shape: ${file}`);
+      opts.onError?.(`Allure registry JSON has an unexpected shape at ${file}`);
       return undefined;
     }
     return reg as TestRegistry;
   } catch (e) {
-    opts.onError?.(`Test result registry parse error: ${String(e)}`);
+    opts.onError?.(`Could not parse Allure registry JSON at ${file} — ${String(e)}`);
     return undefined;
   }
 };
 
-const sortArtifacts = (a: ReportArtifact, b: ReportArtifact): number =>
+const sortArtifacts = (a: Artifact, b: Artifact): number =>
   a.path.localeCompare(b.path) || a.name.localeCompare(b.name);
 
-export const loadArtifacts = async (file: string, opts: ErrSink = {}): Promise<ReportArtifact[]> => {
+export const loadArtifacts = async (file: string, opts: ErrSink = {}): Promise<Artifact[]> => {
   if (!existsSync(file)) return [];
   try {
     const raw = JSON.parse(await readFile(file, "utf-8")) as unknown;
     if (!Array.isArray(raw)) {
-      opts.onError?.(`Artifacts manifest has unsupported shape: ${file}`);
+      opts.onError?.(`Allure artifact manifest has an unexpected shape at ${file}`);
       return [];
     }
-    const seen = new Map<string, ReportArtifact>();
+    const seen = new Map<string, Artifact>();
     for (const item of raw) {
       if (!isObj(item) || typeof item.name !== "string" || typeof item.path !== "string") continue;
       if (!seen.has(item.path)) seen.set(item.path, { name: item.name, path: item.path });
     }
     return [...seen.values()].toSorted(sortArtifacts);
   } catch (e) {
-    opts.onError?.(`Artifacts manifest parse error: ${String(e)}`);
+    opts.onError?.(`Could not parse Allure artifact manifest at ${file} — ${String(e)}`);
     return [];
   }
 };
 
 // ─── quality gate ─────────────────────────────────────────────────────────────
 
-export const stripAnsiCodes = (s: string, rep?: string): string => s.replace(ANSI_RE, rep ?? "");
+export const stripAnsi = (s: string, rep?: string): string => s.replace(ANSI_RE, rep ?? "");
 
 const coerceResult = (raw: unknown): QualityGateValidationResult => {
-  if (!isObj(raw)) throw new TypeError("Invalid Allure quality gate result");
+  if (!isObj(raw)) throw new TypeError("Malformed Allure quality-gate entry");
   const modern = typeof raw.key === "string" && (raw.status === "passed" || raw.status === "failed");
   const rule = modern ? raw.key : raw.rule;
   const bag = modern ? (isObj(raw.details) ? raw.details : {}) : raw;
   if (typeof rule !== "string" || (!modern && typeof bag.message !== "string"))
-    throw new TypeError("Invalid Allure quality gate result");
+    throw new TypeError("Malformed Allure quality-gate entry");
   return {
     rule,
     success: modern ? raw.status === "passed" : raw.success === true,
@@ -207,11 +207,11 @@ const coerceResult = (raw: unknown): QualityGateValidationResult => {
 export const parseGate = (content: string): GateResults => {
   const parsed: unknown = JSON.parse(content);
   if (Array.isArray(parsed)) return parsed.map(coerceResult);
-  if (!isObj(parsed)) throw new TypeError("Invalid Allure quality gate results");
+  if (!isObj(parsed)) throw new TypeError("Malformed Allure quality-gate payload");
   return Object.fromEntries(
     Object.entries(parsed).map(([env, results]) => {
       if (!Array.isArray(results))
-        throw new TypeError(`Invalid Allure quality gate results for environment ${env}`);
+        throw new TypeError(`Malformed Allure quality-gate payload for environment: ${env}`);
       return [env, results.map(coerceResult)];
     }),
   );
@@ -236,7 +236,7 @@ const countPhrase = (n: number): string =>
 const ruleText = ({ environment, result }: GateEntry): string => {
   const n = result.testResults?.length ?? 0;
   const env = environment ? `, environment: ${environment}` : "";
-  const msg = result.message ? `: ${stripAnsiCodes(result.message)}` : "";
+  const msg = result.message ? `: ${stripAnsi(result.message)}` : "";
   const actual = result.actual === undefined ? "" : `, actual: ${asText(result.actual)}`;
   const expected = result.expected === undefined ? "" : `, expected: ${asText(result.expected)}`;
   return `- **${result.rule}**${env}${msg} (${countPhrase(n)}${actual}${expected})`;
@@ -261,8 +261,8 @@ const elapsedMs = (r: Obj): number => {
   return 0;
 };
 
-const withLinksEnabled = (s: CompatiblePluginSummary): boolean =>
-  Boolean((s as CompatiblePluginSummary & { meta?: { withTestResultsLinks?: boolean } }).meta?.withTestResultsLinks);
+const withLinksEnabled = (s: SummaryBlob): boolean =>
+  Boolean((s as SummaryBlob & { meta?: { withTestResultsLinks?: boolean } }).meta?.withTestResultsLinks);
 
 const preferredHref = (opts: Pick<GateCommentOpts, "remoteHref" | "summaries">): string | undefined => {
   const list = opts.summaries ?? [];
@@ -318,7 +318,7 @@ const fetchGateTests = async (
 
 const testRow = (t: GateTestResult): string => {
   const icon = `<img src="${CHART_BASE}/dot?type=${t.status}&size=8" />`;
-  const name = t.remoteHref ? createExternalLink(t.remoteHref, t.name) : t.name;
+  const name = t.remoteHref ? extLink(t.remoteHref, t.name) : t.name;
   const parts = [`(${formatDuration(t.duration)})`];
   if (t.environment) parts.push(`environment: ${t.environment}`);
   return `- ${icon} ${t.status} ${name} ${parts.join(" - ")}`;
@@ -333,7 +333,7 @@ const entryHtml = ({ environment, result, relatedTestCount, tests }: GateComment
   if (environment) lines.push(`**Environment**: ${environment}`);
   if (result.expected !== undefined) lines.push(`**Expected**: ${asText(result.expected)}`);
   if (result.actual !== undefined) lines.push(`**Actual**: ${asText(result.actual)}`);
-  if (result.message) lines.push("", "```text", stripAnsiCodes(result.message), "```");
+  if (result.message) lines.push("", "```text", stripAnsi(result.message), "```");
   lines.push("");
   if (!relatedTestCount) {
     lines.push("_No related test results were reported for this rule._");
@@ -352,7 +352,7 @@ const gateBody = (
   const lines = ["# Allure Quality Gate", "", headline, "", ...entries.flatMap(entryHtml)];
   if (opts.truncated) {
     const more = preferredHref(opts);
-    lines.push(more ? createExternalLink(more, "More") : "_List truncated due to comment size limit._");
+    lines.push(more ? extLink(more, "More") : "_List truncated due to comment size limit._");
   }
   return lines.join("\n");
 };
@@ -384,15 +384,16 @@ export const buildGateComment = async (
   });
 
   const cut = gateBody(slim, { ...opts, truncated: true });
-  return cut.length <= limit ? cut : cut.slice(0, Math.max(limit - 1, 0));
+  const safeLen = Math.max(limit - 1, 0);
+  return cut.length <= limit ? cut : cut.slice(0, safeLen);
 };
 
 // ─── markdown rendering ───────────────────────────────────────────────────────
 
-export const createExternalLink = (href: string, label: string): string =>
+export const extLink = (href: string, label: string): string =>
   `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
 
-export const createReportFilterHref = (href: string, section: SummarySection): string => {
+export const filteredReportHref = (href: string, section: SectionKey): string => {
   const cut = href.indexOf("#");
   const base = cut === -1 ? href : href.slice(0, cut);
   const frag = cut === -1 ? "" : href.slice(cut);
@@ -406,18 +407,18 @@ const dot = (status: string, size = 8, w?: number, h?: number, alt?: string): st
 };
 
 export const formatSummaryTest = (t: LinkedTestResult): string => {
-  const name = t.remoteHref ? createExternalLink(t.remoteHref, t.name) : t.name;
+  const name = t.remoteHref ? extLink(t.remoteHref, t.name) : t.name;
   return `- ${dot(t.status)} ${t.status} ${name} (${formatDuration(t.duration)})`;
 };
 
 export const summaryTestLines = (tests: LinkedTestResult[]): string =>
   tests.map(formatSummaryTest).join("\n");
 
-const statsOf = (s: CompatiblePluginSummary) => ({
+const statsOf = (s: SummaryBlob) => ({
   passed: 0, failed: 0, broken: 0, skipped: 0, unknown: 0, ...s.stats,
 });
 
-const widestCount = (summaries: CompatiblePluginSummary[]): string => {
+const widestCount = (summaries: SummaryBlob[]): string => {
   let max = 0;
   for (const s of summaries) {
     const st = statsOf(s);
@@ -429,12 +430,12 @@ const widestCount = (summaries: CompatiblePluginSummary[]): string => {
 const badge = (k: (typeof STAT_KEYS)[number], n: number): string =>
   `${dot(k, 8, 8, 8, STAT_LABELS[k])}&#8288;&nbsp;${n}`;
 
-const resolutionOf = (s: CompatiblePluginSummary): Record<string, number> | undefined => {
+const resolutionOf = (s: SummaryBlob): Record<string, number> | undefined => {
   const r = s.stats?.resolutions;
   return r && typeof r === "object" && !Array.isArray(r) ? (r as Record<string, number>) : undefined;
 };
 
-const resText = (s: CompatiblePluginSummary): string => {
+const resText = (s: SummaryBlob): string => {
   const r = resolutionOf(s);
   if (!r) return "";
   return (
@@ -444,7 +445,7 @@ const resText = (s: CompatiblePluginSummary): string => {
     .join("<br/>");
 };
 
-const artifactRows = (items: ReportArtifact[], omitted = 0): string => {
+const artifactRows = (items: Artifact[], omitted = 0): string => {
   const rows = items.map((a) => `| ${tblCell(a.name)} | ${tblCell(a.path)} |`);
   const tail = omitted > 0 ? ["", `_${omitted} artifacts omitted due to comment size limit._`] : [];
   return [
@@ -453,22 +454,23 @@ const artifactRows = (items: ReportArtifact[], omitted = 0): string => {
   ].join("\n");
 };
 
-const fitArtifacts = (body: string, items: ReportArtifact[], limit: number): string => {
+const fitArtifacts = (body: string, items: Artifact[], limit: number): string => {
   if (!items.length) return body;
   const full = `${body}\n${artifactRows(items)}`;
   if (full.length <= limit) return full;
-  const kept: ReportArtifact[] = [];
+  const kept: Artifact[] = [];
   items.forEach((item, i) => {
     const c = `${body}\n${artifactRows([...kept, item], items.length - i - 1)}`;
     if (c.length <= limit) kept.push(item);
   });
   const cut = `${body}\n${artifactRows(kept, items.length - kept.length)}`;
-  return cut.length <= limit ? cut : body.slice(0, Math.max(limit - 1, 0));
+  const safeLen = Math.max(limit - 1, 0);
+  return cut.length <= limit ? cut : body.slice(0, safeLen);
 };
 
 export const buildSummaryTable = (
-  summaries: CompatiblePluginSummary[],
-  opts: { artifacts?: ReportArtifact[]; environments?: string[]; maxCommentBodyLength?: number; remoteHref?: string } = {},
+  summaries: SummaryBlob[],
+  opts: { artifacts?: Artifact[]; environments?: string[]; maxCommentBodyLength?: number; remoteHref?: string } = {},
 ): string => {
   const { artifacts = [], environments = [], maxCommentBodyLength = BODY_LIMIT, remoteHref: inputHref } = opts;
   const hasRes = summaries.some(resolutionOf);
@@ -483,12 +485,12 @@ export const buildSummaryTable = (
     const cells = [pie, tblCell(s?.name ?? "Allure Report"), formatDuration(s?.duration ?? 0), badges.join("<br/>")];
     if (hasRes) cells.push(resText(s));
     const href = inputHref ?? s.remoteHref;
-    const linked = (sec: SummarySection, n: number) =>
-      href && n > 0 ? createExternalLink(createReportFilterHref(href, sec), `${n}`) : `${n}`;
+    const linked = (sec: SectionKey, n: number) =>
+      href && n > 0 ? extLink(filteredReportHref(href, sec), `${n}`) : `${n}`;
     cells.push(linked("new", s?.newTests?.length ?? 0));
     cells.push(linked("flaky", s?.flakyTests?.length ?? 0));
     cells.push(linked("retry", s?.retryTests?.length ?? 0));
-    cells.push(href ? createExternalLink(href, "View") : "");
+    cells.push(href ? extLink(href, "View") : "");
     return `| ${cells.join(" | ")} |`;
   });
   const envLine =
@@ -505,24 +507,24 @@ export const buildSummaryTable = (
 const sanitizeToken = (s: string): string =>
   s.trim().toLowerCase().replace(/^[\s[\]"']+|[\s\]"']+$/g, "");
 
-export const parseSections = (raw: string): SummarySection[] => {
+export const parseSections = (raw: string): SectionKey[] => {
   const tokens = raw.split(/[\n,]/).map(sanitizeToken).filter(Boolean);
-  if (tokens.includes("all")) return [...(["new", "flaky", "retry"] as SummarySection[])];
+  if (tokens.includes("all")) return [...(["new", "flaky", "retry"] as SectionKey[])];
   const want = new Set(
-    tokens.map((t) => SECTION_ALIASES[t]).filter((s): s is SummarySection => Boolean(s)),
+    tokens.map((t) => SECTION_ALIASES[t]).filter((s): s is SectionKey => Boolean(s)),
   );
-  return (["new", "flaky", "retry"] as SummarySection[]).filter((s) => want.has(s));
+  return (["new", "flaky", "retry"] as SectionKey[]).filter((s) => want.has(s));
 };
 
-export const sectionMarker = (summaryId: string, section: SummarySection): string =>
-  `${SUMMARY_SECTION_MARKER_PREFIX}${section}:${summaryId} -->`;
+export const sectionMarker = (summaryId: string, section: SectionKey): string =>
+  `${SECTION_COMMENT_TAG}${section}:${summaryId} -->`;
 
-const perTestHref = (s: CompatiblePluginSummary, id: string): string | undefined =>
+const perTestHref = (s: SummaryBlob, id: string): string | undefined =>
   s.remoteHref && withLinksEnabled(s) ? `${s.remoteHref}#${id}` : undefined;
 
 const testsForSection = (
-  s: CompatiblePluginSummary,
-  section: SummarySection,
+  s: SummaryBlob,
+  section: SectionKey,
   reg?: TestRegistry,
 ): LinkedTestResult[] =>
   resolveTests(s[SECTION_META[section].field], reg).map((t) => ({
@@ -530,23 +532,23 @@ const testsForSection = (
     remoteHref: perTestHref(s, t.id),
   }));
 
-const filterUrl = (s: CompatiblePluginSummary, section: SummarySection): string | undefined =>
-  s.remoteHref ? createReportFilterHref(s.remoteHref, section) : undefined;
+const filterUrl = (s: SummaryBlob, section: SectionKey): string | undefined =>
+  s.remoteHref ? filteredReportHref(s.remoteHref, section) : undefined;
 
-const showLabel = (section: SummarySection, n: number): string =>
+const showLabel = (section: SectionKey, n: number): string =>
   `Show ${n} ${section} ${n === 1 ? "test" : "tests"}`;
 
 const collapse = (title: string, toggle: string, lines: string[]): string =>
   [title, "", "<details>", `<summary>${toggle}</summary>`, "", ...lines, "</details>"].join("\n");
 
-const truncTail = (s: CompatiblePluginSummary, section: SummarySection): string[] => {
+const truncTail = (s: SummaryBlob, section: SectionKey): string[] => {
   const more = filterUrl(s, section);
-  return more ? ["", createExternalLink(more, "More"), ""] : ["", "_List truncated due to comment size limit._", ""];
+  return more ? ["", extLink(more, "More"), ""] : ["", "_List truncated due to comment size limit._", ""];
 };
 
 const sectionComment = (
-  s: CompatiblePluginSummary,
-  section: SummarySection,
+  s: SummaryBlob,
+  section: SectionKey,
   opts: { maxCommentBodyLength?: number; testResultRegistry?: TestRegistry } = {},
 ): string | undefined => {
   const limit = opts.maxCommentBodyLength ?? BODY_LIMIT;
@@ -566,8 +568,8 @@ const sectionComment = (
 };
 
 export const buildSectionComments = (
-  summaries: ActionSummary[],
-  sections: SummarySection[],
+  summaries: ProcessedSummary[],
+  sections: SectionKey[],
   opts: { maxCommentBodyLength?: number; testResultRegistry?: TestRegistry } = {},
 ): { body: string; marker: string }[] =>
   sections.flatMap((section) =>

@@ -29606,8 +29606,8 @@ function getOctokit(token, options, ...additionalPlugins) {
 	return new (GitHub.plugin(...additionalPlugins))(getOctokitOptions(token, options));
 }
 // src/utils.ts
-const QUALITY_GATE_COMMENT_MARKER = "<!-- allure-quality-gate -->";
-const SUMMARY_SECTION_MARKER_PREFIX = "<!-- allure-report-section:";
+const GATE_COMMENT_TAG = "<!-- allure-quality-gate -->";
+const SECTION_COMMENT_TAG = "<!-- allure-report-section:";
 const CHART_BASE = "https://allurecharts.qameta.workers.dev";
 const BODY_LIMIT = 6e4;
 const ANSI_RE = new RegExp(`${String.fromCharCode(27)}\\[[0-?]*[ -/]*[@-~]`, "g");
@@ -29707,12 +29707,12 @@ const loadRegistry = async (file, opts = {}) => {
 	try {
 		const reg = JSON.parse(await (0, node_fs_promises.readFile)(file, "utf-8"));
 		if (!reg.byId || typeof reg.byId !== "object" || Array.isArray(reg.byId)) {
-			opts.onError?.(`Test result registry has unsupported shape: ${file}`);
+			opts.onError?.(`Allure registry JSON has an unexpected shape at ${file}`);
 			return;
 		}
 		return reg;
 	} catch (e) {
-		opts.onError?.(`Test result registry parse error: ${String(e)}`);
+		opts.onError?.(`Could not parse Allure registry JSON at ${file} — ${String(e)}`);
 		return;
 	}
 };
@@ -29722,7 +29722,7 @@ const loadArtifacts = async (file, opts = {}) => {
 	try {
 		const raw = JSON.parse(await (0, node_fs_promises.readFile)(file, "utf-8"));
 		if (!Array.isArray(raw)) {
-			opts.onError?.(`Artifacts manifest has unsupported shape: ${file}`);
+			opts.onError?.(`Allure artifact manifest has an unexpected shape at ${file}`);
 			return [];
 		}
 		const seen = /* @__PURE__ */ new Map();
@@ -29735,17 +29735,17 @@ const loadArtifacts = async (file, opts = {}) => {
 		}
 		return [...seen.values()].toSorted(sortArtifacts);
 	} catch (e) {
-		opts.onError?.(`Artifacts manifest parse error: ${String(e)}`);
+		opts.onError?.(`Could not parse Allure artifact manifest at ${file} — ${String(e)}`);
 		return [];
 	}
 };
-const stripAnsiCodes = (s, rep) => s.replace(ANSI_RE, rep ?? "");
+const stripAnsi = (s, rep) => s.replace(ANSI_RE, rep ?? "");
 const coerceResult = (raw) => {
-	if (!isObj(raw)) throw new TypeError("Invalid Allure quality gate result");
+	if (!isObj(raw)) throw new TypeError("Malformed Allure quality-gate entry");
 	const modern = typeof raw.key === "string" && (raw.status === "passed" || raw.status === "failed");
 	const rule = modern ? raw.key : raw.rule;
 	const bag = modern ? isObj(raw.details) ? raw.details : {} : raw;
-	if (typeof rule !== "string" || !modern && typeof bag.message !== "string") throw new TypeError("Invalid Allure quality gate result");
+	if (typeof rule !== "string" || !modern && typeof bag.message !== "string") throw new TypeError("Malformed Allure quality-gate entry");
 	return {
 		rule,
 		success: modern ? raw.status === "passed" : raw.success === true,
@@ -29759,9 +29759,9 @@ const coerceResult = (raw) => {
 const parseGate = (content) => {
 	const parsed = JSON.parse(content);
 	if (Array.isArray(parsed)) return parsed.map(coerceResult);
-	if (!isObj(parsed)) throw new TypeError("Invalid Allure quality gate results");
+	if (!isObj(parsed)) throw new TypeError("Malformed Allure quality-gate payload");
 	return Object.fromEntries(Object.entries(parsed).map(([env, results]) => {
-		if (!Array.isArray(results)) throw new TypeError(`Invalid Allure quality gate results for environment ${env}`);
+		if (!Array.isArray(results)) throw new TypeError(`Malformed Allure quality-gate payload for environment: ${env}`);
 		return [env, results.map(coerceResult)];
 	}));
 };
@@ -29778,7 +29778,7 @@ const countPhrase = (n) => n === 0 ? "no related tests" : `${n} related ${n === 
 const ruleText = ({ environment, result }) => {
 	const n = result.testResults?.length ?? 0;
 	const env = environment ? `, environment: ${environment}` : "";
-	const msg = result.message ? `: ${stripAnsiCodes(result.message)}` : "";
+	const msg = result.message ? `: ${stripAnsi(result.message)}` : "";
 	const actual = result.actual === void 0 ? "" : `, actual: ${asText(result.actual)}`;
 	const expected = result.expected === void 0 ? "" : `, expected: ${asText(result.expected)}`;
 	return `- **${result.rule}**${env}${msg} (${countPhrase(n)}${actual}${expected})`;
@@ -29845,7 +29845,7 @@ const fetchGateTests = async (ids, opts) => {
 };
 const testRow = (t) => {
 	const icon = `<img src="${CHART_BASE}/dot?type=${t.status}&size=8" />`;
-	const name = t.remoteHref ? createExternalLink(t.remoteHref, t.name) : t.name;
+	const name = t.remoteHref ? extLink(t.remoteHref, t.name) : t.name;
 	const parts = [`(${formatDuration$1(t.duration)})`];
 	if (t.environment) parts.push(`environment: ${t.environment}`);
 	return `- ${icon} ${t.status} ${name} ${parts.join(" - ")}`;
@@ -29859,7 +29859,7 @@ const entryHtml = ({ environment, result, relatedTestCount, tests }) => {
 	if (environment) lines.push(`**Environment**: ${environment}`);
 	if (result.expected !== void 0) lines.push(`**Expected**: ${asText(result.expected)}`);
 	if (result.actual !== void 0) lines.push(`**Actual**: ${asText(result.actual)}`);
-	if (result.message) lines.push("", "```text", stripAnsiCodes(result.message), "```");
+	if (result.message) lines.push("", "```text", stripAnsi(result.message), "```");
 	lines.push("");
 	if (!relatedTestCount) lines.push("_No related test results were reported for this rule._");
 	else lines.push("Related test results:", ...tests.map(testRow));
@@ -29876,7 +29876,7 @@ const gateBody = (entries, opts = {}) => {
 	];
 	if (opts.truncated) {
 		const more = preferredHref(opts);
-		lines.push(more ? createExternalLink(more, "More") : "_List truncated due to comment size limit._");
+		lines.push(more ? extLink(more, "More") : "_List truncated due to comment size limit._");
 	}
 	return lines.join("\n");
 };
@@ -29912,10 +29912,11 @@ const buildGateComment = async (content, opts) => {
 		...opts,
 		truncated: true
 	});
-	return cut.length <= limit ? cut : cut.slice(0, Math.max(limit - 1, 0));
+	const safeLen = Math.max(limit - 1, 0);
+	return cut.length <= limit ? cut : cut.slice(0, safeLen);
 };
-const createExternalLink = (href, label) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
-const createReportFilterHref = (href, section) => {
+const extLink = (href, label) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+const filteredReportHref = (href, section) => {
 	const cut = href.indexOf("#");
 	const base = cut === -1 ? href : href.slice(0, cut);
 	const frag = cut === -1 ? "" : href.slice(cut);
@@ -29927,7 +29928,7 @@ const dot = (status, size = 8, w, h, alt) => {
 	return `<img ${a}src="${CHART_BASE}/dot?type=${status}&size=${size}"${d} />`;
 };
 const formatSummaryTest = (t) => {
-	const name = t.remoteHref ? createExternalLink(t.remoteHref, t.name) : t.name;
+	const name = t.remoteHref ? extLink(t.remoteHref, t.name) : t.name;
 	return `- ${dot(t.status)} ${t.status} ${name} (${formatDuration$1(t.duration)})`;
 };
 const sanitizeToken = (s) => s.trim().toLowerCase().replace(/^[\s[\]"']+|[\s\]"']+$/g, "");
@@ -29945,13 +29946,13 @@ const parseSections = (raw) => {
 		"retry"
 	].filter((s) => want.has(s));
 };
-const sectionMarker = (summaryId, section) => `${SUMMARY_SECTION_MARKER_PREFIX}${section}:${summaryId} -->`;
+const sectionMarker = (summaryId, section) => `${SECTION_COMMENT_TAG}${section}:${summaryId} -->`;
 const perTestHref = (s, id) => s.remoteHref && withLinksEnabled(s) ? `${s.remoteHref}#${id}` : void 0;
 const testsForSection = (s, section, reg) => resolveTests(s[SECTION_META[section].field], reg).map((t) => ({
 	...t,
 	remoteHref: perTestHref(s, t.id)
 }));
-const filterUrl = (s, section) => s.remoteHref ? createReportFilterHref(s.remoteHref, section) : void 0;
+const filterUrl = (s, section) => s.remoteHref ? filteredReportHref(s.remoteHref, section) : void 0;
 const showLabel = (section, n) => `Show ${n} ${section} ${n === 1 ? "test" : "tests"}`;
 const collapse = (title, toggle, lines) => [
 	title,
@@ -29966,7 +29967,7 @@ const truncTail = (s, section) => {
 	const more = filterUrl(s, section);
 	return more ? [
 		"",
-		createExternalLink(more, "More"),
+		extLink(more, "More"),
 		""
 	] : [
 		"",
@@ -30136,24 +30137,24 @@ const parsePrContext = (event, prNum, headShaInput, pr, sha) => {
 const dumpDiag = (ctx) => {
 	const totalChecks = ctx.summaries.reduce((n, s) => n + (s.checks?.length ?? 0), 0);
 	const withChecks = ctx.summaries.filter((s) => (s.checks?.length ?? 0) > 0).length;
-	info("[debug] Allure Action diagnostics");
-	info(`[debug] Event: ${ctx.event || "unknown"}`);
-	info(`[debug] Pull request context: ${ctx.isPr}`);
-	info(`[debug] Pull request number: ${ctx.prNumber ?? "unknown"}`);
-	info(`[debug] Head SHA: ${ctx.headSha ?? "unknown"}`);
-	info(`[debug] Report directory: ${ctx.reportDir}`);
-	info(`[debug] Remote href: ${ctx.href ?? "not provided"}`);
-	info(`[debug] Summary files found: ${ctx.foundFiles.length}`);
-	info(`[debug] Parsed summaries: ${ctx.summaries.length}`);
-	info(`[debug] Summaries with checks: ${withChecks}`);
-	info(`[debug] Checks in summaries: ${totalChecks}`);
-	info(`[debug] Unique checks to create: ${ctx.runs.length}`);
-	info(`[debug] Unique check names: ${ctx.runs.map((r) => r.name).join(", ") || "none"}`);
-	info(`[debug] Quality gate file: ${ctx.gateFile}`);
-	info(`[debug] Quality gate file exists: ${ctx.gateExists}`);
-	info(`[debug] Summary environments: ${ctx.envNames.join(", ") || "none"}`);
-	info(`[debug] Report artifacts: ${ctx.artifactCount}`);
-	if (ctx.gateError) info(`[debug] Quality gate parse error: ${String(ctx.gateError)}`);
+	info("[debug] --- action runtime diagnostics ---");
+	info(`[debug] event trigger = ${ctx.event || "unknown"}`);
+	info(`[debug] pull-request mode: ${ctx.isPr}`);
+	info(`[debug] PR number resolved: ${ctx.prNumber ?? "unknown"}`);
+	info(`[debug] head commit SHA: ${ctx.headSha ?? "unknown"}`);
+	info(`[debug] report directory in use: ${ctx.reportDir}`);
+	info(`[debug] remote href configured: ${ctx.href ?? "not provided"}`);
+	info(`[debug] summary files discovered: ${ctx.foundFiles.length}`);
+	info(`[debug] parsed summary entries: ${ctx.summaries.length}`);
+	info(`[debug] summaries carrying checks: ${withChecks}`);
+	info(`[debug] total checks across summaries: ${totalChecks}`);
+	info(`[debug] deduped check items: ${ctx.runs.length}`);
+	info(`[debug] deduped check names: ${ctx.runs.map((r) => r.name).join(", ") || "none"}`);
+	info(`[debug] quality-gate file path: ${ctx.gateFile}`);
+	info(`[debug] quality-gate file present: ${ctx.gateExists}`);
+	info(`[debug] summary environments seen: ${ctx.envNames.join(", ") || "none"}`);
+	info(`[debug] artifact count: ${ctx.artifactCount}`);
+	if (ctx.gateError) info(`[debug] quality-gate parse failure: ${String(ctx.gateError)}`);
 	for (const s of ctx.summaries) {
 		const names = (s.checks ?? []).map((c) => c.name).join(", ") || "none";
 		info(`[debug] Summary "${s.summaryId}": name="${s.name ?? "unknown"}", checks=${s.checks?.length ?? 0}, checkNames=${names}, remoteHref=${s.remoteHref ?? "not provided"}`);
@@ -30188,23 +30189,23 @@ const handlePrComments = async (octokit, owner, repo, prNumber, summaries, gateR
 		summaries,
 		testResultRegistry: registry
 	});
-	if (gateComment) await post(QUALITY_GATE_COMMENT_MARKER, gateComment);
-	else if (!gateError) await prune(QUALITY_GATE_COMMENT_MARKER);
+	if (gateComment) await post(GATE_COMMENT_TAG, gateComment);
+	else if (!gateError) await prune(GATE_COMMENT_TAG);
 	if (!summaries.length) {
-		info("No published reports found");
+		info("No Allure summaries available to publish");
 		return;
 	}
 	await post("<!-- allure-report-summary -->", renderReportSummaryMarkdown(reportContext));
 	const sectionBlocks = buildSectionComments(summaries, sections, { testResultRegistry: registry });
 	await Promise.all(sectionBlocks.map((b) => post(b.marker, b.body)));
-	await prune(SUMMARY_SECTION_MARKER_PREFIX, new Set(sectionBlocks.map((b) => b.marker)));
+	await prune(SECTION_COMMENT_TAG, new Set(sectionBlocks.map((b) => b.marker)));
 };
 const run = async () => {
 	await validateSubscription();
 	const token = ghInput("github-token");
 	const ctx = ghContext();
 	if (!token) {
-		error("No GitHub token provided");
+		error("github-token input is empty — aborting");
 		return;
 	}
 	const { eventName, repo, payload, sha } = ctx;
@@ -30262,7 +30263,7 @@ const run = async () => {
 	});
 	const octokit = mkOctokit(token);
 	if (gateResults) {
-		info("Quality gate results found, checking status");
+		info("Processing Allure quality-gate outcome");
 		await octokit.rest.checks.create({
 			owner: repo.owner,
 			repo: repo.repo,
@@ -30277,7 +30278,7 @@ const run = async () => {
 		});
 	}
 	await Promise.all(runs.map(async (run) => {
-		if (dbg) info(`[debug] Creating check "${run.name}" with conclusion "${run.verdict}" from ${run.sources.length} source(s)`);
+		if (dbg) info(`[debug] queueing check for: "${run.name}" with conclusion "${run.verdict}" from ${run.sources.length} source(s)`);
 		const res = await octokit.rest.checks.create({
 			owner: repo.owner,
 			repo: repo.repo,
@@ -30286,10 +30287,10 @@ const run = async () => {
 			status: "completed",
 			conclusion: run.verdict
 		});
-		if (dbg) info(`[debug] Created check "${run.name}": id=${res?.data?.id ?? "unknown"}, htmlUrl=${res?.data?.html_url ?? "not provided"}`);
+		if (dbg) info(`[debug] check queued: "${run.name}": id=${res?.data?.id ?? "unknown"}, htmlUrl=${res?.data?.html_url ?? "not provided"}`);
 	}));
 	if (prNumber === void 0) {
-		info("Not a pull request event, skipping comments");
+		info("No pull-request context — comment publication skipped");
 		return;
 	}
 	await handlePrComments(octokit, repo.owner, repo.repo, prNumber, summaries, gateResults, gateError, sections, registry, reportCtx, href, reportDir);

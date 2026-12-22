@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import type {
-  ActionSummary,
-  CompatiblePluginSummary,
+  ProcessedSummary,
+  SummaryBlob,
   LinkedTestResult,
 } from "../../src/types.js";
 import {
@@ -15,7 +15,7 @@ import {
   parseSections,
   resolveTests,
   sectionMarker,
-  stripAnsiCodes,
+  stripAnsi,
   summaryTestLines,
 } from "../../src/utils.js";
 
@@ -32,8 +32,8 @@ const mkEntry = (
 const mkSuite = (
   summaryId: string,
   name: string,
-  overrides: Partial<ActionSummary> = {},
-): ActionSummary =>
+  overrides: Partial<ProcessedSummary> = {},
+): ProcessedSummary =>
   ({
     summaryId,
     name,
@@ -43,14 +43,14 @@ const mkSuite = (
     flakyTests: [],
     retryTests: [],
     ...overrides,
-  }) as ActionSummary;
+  }) as ProcessedSummary;
 
 const mkSuiteWithLink = (
   summaryId: string,
   name: string,
   remoteHref: string,
-  overrides: Partial<ActionSummary> = {},
-): ActionSummary =>
+  overrides: Partial<ProcessedSummary> = {},
+): ProcessedSummary =>
   mkSuite(summaryId, name, {
     remoteHref,
     meta: { withTestResultsLinks: true },
@@ -58,52 +58,52 @@ const mkSuiteWithLink = (
   });
 
 /* ========================================
-   stripAnsiCodes
+   stripAnsi
    ======================================== */
 
 const ESC = "\x1b";
 
 describe("ANSI escape stripping", () => {
   test("plain text passes through without modification", () => {
-    expect(stripAnsiCodes("This is a plain string")).toBe("This is a plain string");
+    expect(stripAnsi("This is a plain string")).toBe("This is a plain string");
   });
 
   test("empty string returns empty string", () => {
-    expect(stripAnsiCodes("")).toBe("");
+    expect(stripAnsi("")).toBe("");
   });
 
   test("input that is nothing but escape codes yields empty output", () => {
-    expect(stripAnsiCodes(`${ESC}[31m${ESC}[0m`)).toBe("");
+    expect(stripAnsi(`${ESC}[31m${ESC}[0m`)).toBe("");
   });
 
   test("single colour escape is removed from both ends", () => {
-    expect(stripAnsiCodes(`${ESC}[31mRed text${ESC}[0m`)).toBe("Red text");
+    expect(stripAnsi(`${ESC}[31mRed text${ESC}[0m`)).toBe("Red text");
   });
 
   test("multiple colour escapes are stripped in one pass", () => {
-    expect(stripAnsiCodes(`${ESC}[31mRed${ESC}[0m and ${ESC}[32mGreen${ESC}[0m text`)).toBe("Red and Green text");
+    expect(stripAnsi(`${ESC}[31mRed${ESC}[0m and ${ESC}[32mGreen${ESC}[0m text`)).toBe("Red and Green text");
   });
 
   test("formatting codes like bold, underline and reverse are removed", () => {
-    expect(stripAnsiCodes(`${ESC}[1mBold${ESC}[0m ${ESC}[4mUnderline${ESC}[0m ${ESC}[7mReverse${ESC}[0m`)).toBe("Bold Underline Reverse");
+    expect(stripAnsi(`${ESC}[1mBold${ESC}[0m ${ESC}[4mUnderline${ESC}[0m ${ESC}[7mReverse${ESC}[0m`)).toBe("Bold Underline Reverse");
   });
 
   test("custom replacement token is substituted for each escape sequence", () => {
-    expect(stripAnsiCodes(`${ESC}[31mRed${ESC}[0m text`, " ")).toBe(" Red  text");
+    expect(stripAnsi(`${ESC}[31mRed${ESC}[0m text`, " ")).toBe(" Red  text");
   });
 
   test("escape codes that span newlines are stripped correctly", () => {
-    expect(stripAnsiCodes(`${ESC}[31mLine 1${ESC}[0m\n${ESC}[32mLine 2${ESC}[0m`)).toBe("Line 1\nLine 2");
+    expect(stripAnsi(`${ESC}[31mLine 1${ESC}[0m\n${ESC}[32mLine 2${ESC}[0m`)).toBe("Line 1\nLine 2");
   });
 
   test("extended 256-colour codes are removed", () => {
-    expect(stripAnsiCodes(`${ESC}[38mCustom${ESC}[0m ${ESC}[91mBright Red${ESC}[0m ${ESC}[100mBackground${ESC}[0m`)).toBe(
+    expect(stripAnsi(`${ESC}[38mCustom${ESC}[0m ${ESC}[91mBright Red${ESC}[0m ${ESC}[100mBackground${ESC}[0m`)).toBe(
       "Custom Bright Red Background",
     );
   });
 
   test("compound multi-attribute codes are stripped", () => {
-    expect(stripAnsiCodes(`${ESC}[1;31mBold red${ESC}[0m ${ESC}[38;5;196mPalette red${ESC}[0m`)).toBe("Bold red Palette red");
+    expect(stripAnsi(`${ESC}[1;31mBold red${ESC}[0m ${ESC}[38;5;196mPalette red${ESC}[0m`)).toBe("Bold red Palette red");
   });
 });
 
@@ -208,8 +208,8 @@ describe("artifact manifest loading", () => {
       await expect(loadArtifacts(manifest, { onError })).resolves.toEqual([]);
 
       expect(captured).toHaveLength(2);
-      expect(captured[0]).toContain("Artifacts manifest parse error");
-      expect(captured[1]).toContain("Artifacts manifest has unsupported shape");
+      expect(captured[0]).toContain("Could not parse Allure artifact manifest");
+      expect(captured[1]).toContain("Allure artifact manifest has an unexpected shape");
     } finally {
       await rm(dir, { force: true, recursive: true });
     }
@@ -294,7 +294,7 @@ describe("section comment construction", () => {
         flakyTests: [],
         retryTests: [mkEntry("suite-b-retry-1", "Suite B retry test", "passed", 130) as unknown as string],
       }),
-    ] as unknown as ActionSummary[];
+    ] as unknown as ProcessedSummary[];
 
     const payload = buildSectionComments(suites, ["new", "flaky", "retry"]);
 
@@ -447,7 +447,7 @@ describe("summary table rendering", () => {
         flakyTests: ["flaky-1"],
         retryTests: ["retry-1", "retry-2", "retry-3"],
       },
-    ] as unknown as CompatiblePluginSummary[];
+    ] as unknown as SummaryBlob[];
 
     expect(buildSummaryTable(suites)).toContain("| 2 | 1 | 3 |  |");
   });
@@ -495,7 +495,7 @@ describe("summary table rendering", () => {
         flakyTests: [],
         retryTests: [],
       },
-    ] as unknown as CompatiblePluginSummary[];
+    ] as unknown as SummaryBlob[];
 
     const out = buildSummaryTable(suites, { environments: ["chrome", "firefox"] });
 
@@ -522,7 +522,7 @@ describe("summary table rendering", () => {
         flakyTests: [],
         retryTests: [],
       },
-    ] as unknown as CompatiblePluginSummary[];
+    ] as unknown as SummaryBlob[];
 
     const out = buildSummaryTable(suites);
 
@@ -542,7 +542,7 @@ describe("summary table rendering", () => {
         flakyTests: [],
         retryTests: [],
       },
-    ] as unknown as CompatiblePluginSummary[];
+    ] as unknown as SummaryBlob[];
 
     const out = buildSummaryTable(suites, {
       artifacts: [{ name: 'dump | "linux"', path: '../dump-<linux>&"quotes".zip' }],
@@ -564,7 +564,7 @@ describe("summary table rendering", () => {
         flakyTests: [],
         retryTests: [],
       },
-    ] as unknown as CompatiblePluginSummary[];
+    ] as unknown as SummaryBlob[];
 
     const longPathArtifacts = Array.from({ length: 8 }, (_, idx) => ({
       name: `artifact-${idx}`,
@@ -613,7 +613,7 @@ describe("summary table rendering", () => {
         flakyTests: ["flaky-1"],
         retryTests: ["retry-1"],
       },
-    ] as unknown as CompatiblePluginSummary[];
+    ] as unknown as SummaryBlob[];
 
     const out = buildSummaryTable(suites);
 

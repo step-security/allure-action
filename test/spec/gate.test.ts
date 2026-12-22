@@ -3,7 +3,7 @@ import fg from "fast-glob";
 import { existsSync } from "node:fs";
 import * as fs from "node:fs/promises";
 import { type Mock, beforeEach, describe, expect, test, vi } from "vitest";
-import type { CompatiblePluginSummary, GateResults } from "../../src/types.js";
+import type { SummaryBlob, GateResults } from "../../src/types.js";
 import {
   buildGateComment,
   gateResultsList,
@@ -227,7 +227,7 @@ describe("gate comment construction", () => {
           {
             remoteHref: "https://example.com/report",
             meta: { withTestResultsLinks: true },
-          } as CompatiblePluginSummary,
+          } as SummaryBlob,
         ],
         testResultRegistry: {
           byId: {

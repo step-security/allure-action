@@ -8,15 +8,15 @@ import { existsSync, readFileSync } from "node:fs";
 import * as fsp from "node:fs/promises";
 import * as p from "node:path";
 import type {
-  ActionSummary,
-  CompatiblePluginSummary as SummaryData,
+  ProcessedSummary,
+  SummaryBlob as SummaryData,
   GateResults,
-  ReportArtifact as Artifact,
+  Artifact as Artifact,
   TestRegistry,
 } from "./types.js";
 import {
-  QUALITY_GATE_COMMENT_MARKER as GATE_MARKER,
-  SUMMARY_SECTION_MARKER_PREFIX as SECTION_PREFIX,
+  GATE_COMMENT_TAG as GATE_MARKER,
+  SECTION_COMMENT_TAG as SECTION_PREFIX,
   pruneComments,
   upsertComment,
   gateResultsText,
@@ -159,7 +159,7 @@ const pickHref = (reportDir: string, file: string, inputHref?: string, summaryHr
   return sfx ? `${inputHref.replace(/\/$/, "")}/${sfx}` : inputHref;
 };
 
-const buildSummary = async (file: string, reportDir: string, inputHref?: string): Promise<ActionSummary> => {
+const buildSummary = async (file: string, reportDir: string, inputHref?: string): Promise<ProcessedSummary> => {
   const raw = JSON.parse(await fsp.readFile(file, "utf-8")) as SummaryData;
   return {
     ...raw,
@@ -170,12 +170,12 @@ const buildSummary = async (file: string, reportDir: string, inputHref?: string)
     duration: clampNum(raw.duration),
     summaryId: makeKey(reportDir, file),
     remoteHref: pickHref(reportDir, file, inputHref, raw.remoteHref),
-  } as ActionSummary;
+  } as ProcessedSummary;
 };
 
 // ─── check runs ───────────────────────────────────────────────────────────────
 
-const collectRuns = (summaries: ActionSummary[]): CheckRun[] => {
+const collectRuns = (summaries: ProcessedSummary[]): CheckRun[] => {
   const map = new Map<string, CheckRun>();
   for (const s of summaries) {
     for (const chk of s.checks ?? []) {
@@ -221,29 +221,29 @@ const dumpDiag = (ctx: {
   runs: CheckRun[];
   envNames: string[];
   foundFiles: string[];
-  summaries: ActionSummary[];
+  summaries: ProcessedSummary[];
 }): void => {
   const totalChecks = ctx.summaries.reduce((n, s) => n + (s.checks?.length ?? 0), 0);
   const withChecks = ctx.summaries.filter((s) => (s.checks?.length ?? 0) > 0).length;
 
-  core.info("[debug] Allure Action diagnostics");
-  core.info(`[debug] Event: ${ctx.event || "unknown"}`);
-  core.info(`[debug] Pull request context: ${ctx.isPr}`);
-  core.info(`[debug] Pull request number: ${ctx.prNumber ?? "unknown"}`);
-  core.info(`[debug] Head SHA: ${ctx.headSha ?? "unknown"}`);
-  core.info(`[debug] Report directory: ${ctx.reportDir}`);
-  core.info(`[debug] Remote href: ${ctx.href ?? "not provided"}`);
-  core.info(`[debug] Summary files found: ${ctx.foundFiles.length}`);
-  core.info(`[debug] Parsed summaries: ${ctx.summaries.length}`);
-  core.info(`[debug] Summaries with checks: ${withChecks}`);
-  core.info(`[debug] Checks in summaries: ${totalChecks}`);
-  core.info(`[debug] Unique checks to create: ${ctx.runs.length}`);
-  core.info(`[debug] Unique check names: ${ctx.runs.map((r) => r.name).join(", ") || "none"}`);
-  core.info(`[debug] Quality gate file: ${ctx.gateFile}`);
-  core.info(`[debug] Quality gate file exists: ${ctx.gateExists}`);
-  core.info(`[debug] Summary environments: ${ctx.envNames.join(", ") || "none"}`);
-  core.info(`[debug] Report artifacts: ${ctx.artifactCount}`);
-  if (ctx.gateError) core.info(`[debug] Quality gate parse error: ${String(ctx.gateError)}`);
+  core.info("[debug] --- action runtime diagnostics ---");
+  core.info(`[debug] event trigger = ${ctx.event || "unknown"}`);
+  core.info(`[debug] pull-request mode: ${ctx.isPr}`);
+  core.info(`[debug] PR number resolved: ${ctx.prNumber ?? "unknown"}`);
+  core.info(`[debug] head commit SHA: ${ctx.headSha ?? "unknown"}`);
+  core.info(`[debug] report directory in use: ${ctx.reportDir}`);
+  core.info(`[debug] remote href configured: ${ctx.href ?? "not provided"}`);
+  core.info(`[debug] summary files discovered: ${ctx.foundFiles.length}`);
+  core.info(`[debug] parsed summary entries: ${ctx.summaries.length}`);
+  core.info(`[debug] summaries carrying checks: ${withChecks}`);
+  core.info(`[debug] total checks across summaries: ${totalChecks}`);
+  core.info(`[debug] deduped check items: ${ctx.runs.length}`);
+  core.info(`[debug] deduped check names: ${ctx.runs.map((r) => r.name).join(", ") || "none"}`);
+  core.info(`[debug] quality-gate file path: ${ctx.gateFile}`);
+  core.info(`[debug] quality-gate file present: ${ctx.gateExists}`);
+  core.info(`[debug] summary environments seen: ${ctx.envNames.join(", ") || "none"}`);
+  core.info(`[debug] artifact count: ${ctx.artifactCount}`);
+  if (ctx.gateError) core.info(`[debug] quality-gate parse failure: ${String(ctx.gateError)}`);
   for (const s of ctx.summaries) {
     const names = (s.checks ?? []).map((c) => c.name).join(", ") || "none";
     core.info(
@@ -259,7 +259,7 @@ const handlePrComments = async (
   owner: string,
   repo: string,
   prNumber: number,
-  summaries: ActionSummary[],
+  summaries: ProcessedSummary[],
   gateResults: GateResults | undefined,
   gateError: unknown,
   sections: ReturnType<typeof parseSections>,
@@ -285,7 +285,7 @@ const handlePrComments = async (
   }
 
   if (!summaries.length) {
-    core.info("No published reports found");
+    core.info("No Allure summaries available to publish");
     return;
   }
 
@@ -305,7 +305,7 @@ const run = async (): Promise<void> => {
   const ctx = ghContext();
 
   if (!token) {
-    core.error("No GitHub token provided");
+    core.error("github-token input is empty — aborting");
     return;
   }
 
@@ -375,7 +375,7 @@ const run = async (): Promise<void> => {
   const octokit = mkOctokit(token);
 
   if (gateResults) {
-    core.info("Quality gate results found, checking status");
+    core.info("Processing Allure quality-gate outcome");
     await octokit.rest.checks.create({
       owner: repo.owner, repo: repo.repo, name: "Allure Quality Gate",
       head_sha: headSha, status: "completed",
@@ -386,18 +386,18 @@ const run = async (): Promise<void> => {
 
   await Promise.all(
     runs.map(async (run) => {
-      if (dbg) core.info(`[debug] Creating check "${run.name}" with conclusion "${run.verdict}" from ${run.sources.length} source(s)`);
+      if (dbg) core.info(`[debug] queueing check for: "${run.name}" with conclusion "${run.verdict}" from ${run.sources.length} source(s)`);
       const res = await octokit.rest.checks.create({
         owner: repo.owner, repo: repo.repo,
         name: `Allure external check: ${run.name}`,
         head_sha: headSha, status: "completed", conclusion: run.verdict,
       });
-      if (dbg) core.info(`[debug] Created check "${run.name}": id=${res?.data?.id ?? "unknown"}, htmlUrl=${res?.data?.html_url ?? "not provided"}`);
+      if (dbg) core.info(`[debug] check queued: "${run.name}": id=${res?.data?.id ?? "unknown"}, htmlUrl=${res?.data?.html_url ?? "not provided"}`);
     }),
   );
 
   if (prNumber === undefined) {
-    core.info("Not a pull request event, skipping comments");
+    core.info("No pull-request context — comment publication skipped");
     return;
   }
 
