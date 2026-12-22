@@ -25,3 +25,11 @@ jobs:
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
       - name: 'Dependency Review'
         uses: actions/dependency-review-action@3c4e3dcb1aa7874d2c16be7d79418e9b7efd6261 # v4.8.2
+        with:
+          # GHSA-qxr8-q827-836c: glob is bundled via @allurereport/ci but the vulnerability
+          #   requires user-controlled `ignore` patterns which the action never supplies
+          #   (only static glob patterns are used).
+          # GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4: minimatch is a transitive dep of
+          #   @allurereport/ci via glob but is tree-shaken out of dist/index.js (confirmed:
+          #   zero occurrences in bundle) and cannot affect action runtime.
+          allow-ghsas: GHSA-qxr8-q827-836c, GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4

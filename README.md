@@ -39,7 +39,7 @@ Add this action to your workflow after your test execution step:
     # Your test commands that generate Allure Report data
 
 - name: Post Allure Report Summary
-  uses: step-security/allure-report-action@v1
+  uses: step-security/allure-action@v1
   with:
     report-directory: "./allure-report"
     github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -75,7 +75,7 @@ For `issue_comment`, `${{ github.sha }}` resolves to the default branch — look
     head_sha="$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)"
     echo "head-sha=$head_sha" >> "$GITHUB_OUTPUT"
 
-- uses: step-security/allure-action@v0
+- uses: step-security/allure-action@v1
   with:
     report-directory: "./allure-report"
     github-token: ${{ github.token }}
@@ -119,7 +119,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Setup test environment
         run: |
@@ -134,7 +134,7 @@ jobs:
           # Generate report command
 
       - name: Post Allure Summary
-        uses: step-security/allure-report-action@v1
+        uses: step-security/allure-action@v1
         with:
           report-directory: "./allure-report"
           github-token: ${{ secrets.GITHUB_TOKEN }}
