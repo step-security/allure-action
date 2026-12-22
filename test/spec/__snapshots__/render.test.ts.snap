@@ -1,0 +1,220 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`summary table rendering > View link absent when neither option nor summary has a remote URL – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=1&failed=0&broken=0&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 1s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 |  |"
+`;
+
+exports[`summary table rendering > View link sourced from global remoteHref option – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 5s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | <a href="https://pages.example.com/report?transition=new" target="_blank" rel="noopener noreferrer">1</a> | 0 | 0 | <a href="https://pages.example.com/report" target="_blank" rel="noopener noreferrer">View</a> |
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=5&failed=0&broken=0&skipped=1&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 2 | 3s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;5<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 | <a href="https://pages.example.com/report" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > all five statuses in the new tests column – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 5s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | <a href="https://example.com/report/?transition=new" target="_blank" rel="noopener noreferrer">5</a> | 0 | 0 | <a href="https://example.com/report/" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > broken=0 snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=1&failed=1&broken=0&skipped=1&unknown=1&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Suite | 0s | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Unknown tests" src="https://allurecharts.qameta.workers.dev/dot?type=unknown&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 |  |"
+`;
+
+exports[`summary table rendering > custom stat property in stats object – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 6 | 1s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | 0 | 0 | 0 |  |"
+`;
+
+exports[`summary table rendering > duration spanning hours minutes seconds – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 4 | 1h 1m | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | 0 | 0 | 0 |  |"
+`;
+
+exports[`summary table rendering > empty summaries array produces a header-only snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|"
+`;
+
+exports[`summary table rendering > failed=0 snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=1&failed=0&broken=1&skipped=1&unknown=1&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Suite | 0s | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Unknown tests" src="https://allurecharts.qameta.workers.dev/dot?type=unknown&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 |  |"
+`;
+
+exports[`summary table rendering > flaky list empty – omits flaky link – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 5s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | <a href="https://example.com/report/?transition=new" target="_blank" rel="noopener noreferrer">1</a> | 0 | <a href="https://example.com/report/?retry=true" target="_blank" rel="noopener noreferrer">1</a> | <a href="https://example.com/report/" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > global remoteHref takes priority over summary's own remoteHref – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=1&failed=0&broken=0&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 1s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 | <a href="https://pages.example.com/report" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > new list empty – omits new link – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 5s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | 0 | <a href="https://example.com/report/?flaky=true" target="_blank" rel="noopener noreferrer">1</a> | <a href="https://example.com/report/?retry=true" target="_blank" rel="noopener noreferrer">1</a> | <a href="https://example.com/report/" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > passed=0 snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=0&failed=1&broken=1&skipped=1&unknown=1&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Suite | 0s | <img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Unknown tests" src="https://allurecharts.qameta.workers.dev/dot?type=unknown&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 |  |"
+`;
+
+exports[`summary table rendering > plain test names when no remote report link is configured – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 5s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | 1 | 0 | 0 |  |"
+`;
+
+exports[`summary table rendering > pluginId ignored when global remoteHref is set – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=4&failed=1&broken=0&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Behaviors | 1s 500ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;4<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 | <a href="https://pages.example.com/report" target="_blank" rel="noopener noreferrer">View</a> |
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=3&failed=0&broken=0&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Awesome | 1s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;3 | 0 | 0 | 0 | <a href="https://pages.example.com/report" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > pluginId ignored when only one summary is present – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=4&failed=1&broken=0&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Behaviors | 1s 500ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;4<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 | <a href="https://pages.example.com/report" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > retry list empty – omits retry link – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 5s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | <a href="https://example.com/report/?transition=new" target="_blank" rel="noopener noreferrer">1</a> | <a href="https://example.com/report/?flaky=true" target="_blank" rel="noopener noreferrer">1</a> | 0 | <a href="https://example.com/report/" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > single suite with remote link – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=5&failed=0&broken=0&skipped=1&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 2 | 3s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;5<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 | <a href="https://example.com/report/" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > single suite without remote link – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 5s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | 0 | 0 | 0 |  |"
+`;
+
+exports[`summary table rendering > skipped=0 snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=1&failed=1&broken=1&skipped=0&unknown=1&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Suite | 0s | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Unknown tests" src="https://allurecharts.qameta.workers.dev/dot?type=unknown&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 |  |"
+`;
+
+exports[`summary table rendering > suite with flaky tests listed – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 5s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | 0 | <a href="https://example.com/report/?flaky=true" target="_blank" rel="noopener noreferrer">2</a> | 0 | <a href="https://example.com/report/" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > suite with new tests listed – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 5s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | <a href="https://example.com/report/?transition=new" target="_blank" rel="noopener noreferrer">3</a> | 0 | 0 | <a href="https://example.com/report/" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > suite with new, flaky, and retry tests all present – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 5s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | <a href="https://example.com/report/?transition=new" target="_blank" rel="noopener noreferrer">1</a> | <a href="https://example.com/report/?flaky=true" target="_blank" rel="noopener noreferrer">1</a> | <a href="https://example.com/report/?retry=true" target="_blank" rel="noopener noreferrer">1</a> | <a href="https://example.com/report/" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > suite with retry tests listed – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 5s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | 0 | 0 | <a href="https://example.com/report/?retry=true" target="_blank" rel="noopener noreferrer">1</a> | <a href="https://example.com/report/" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > summary's own remoteHref used when no global option provided – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=1&failed=0&broken=0&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 1s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 | <a href="https://example.com/report/" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > trailing slash in global remoteHref is preserved – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=4&failed=1&broken=0&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Behaviors | 1s 500ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;4<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 | <a href="https://pages.example.com/report/" target="_blank" rel="noopener noreferrer">View</a> |
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=3&failed=0&broken=0&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Awesome | 1s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;3 | 0 | 0 | 0 | <a href="https://pages.example.com/report/" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > two suites with differing stats – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 1 | 5s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | 0 | 0 | 0 |  |
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=5&failed=0&broken=0&skipped=1&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 2 | 3s 0ms | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;5<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 | <a href="https://example.com/report/" target="_blank" rel="noopener noreferrer">View</a> |"
+`;
+
+exports[`summary table rendering > unknown=0 snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=1&failed=1&broken=1&skipped=1&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Suite | 0s | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 |  |"
+`;
+
+exports[`summary table rendering > zero or negative duration – snapshot 1`] = `
+"# Allure Report Summary
+| &nbsp;&nbsp;&nbsp;&nbsp; | Name | Duration | Stats&nbsp;&nbsp;&nbsp;&nbsp; | New | Flaky | Retry | Report |
+|-|-|-|-|-|-|-|-|
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=3&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | Test Suite 5 | 0s | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br/><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br/><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br/><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;3 | 0 | 0 | 0 |  |"
+`;
+
+exports[`test-line rendering > all five test statuses render with their icons 1`] = `
+"- <img src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" /> passed <a href="https://example.com/report/#t-1" target="_blank" rel="noopener noreferrer">passed test</a> (100ms)
+- <img src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" /> failed <a href="https://example.com/report/#t-2" target="_blank" rel="noopener noreferrer">failed test</a> (150ms)
+- <img src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" /> broken <a href="https://example.com/report/#t-3" target="_blank" rel="noopener noreferrer">broken test</a> (120ms)
+- <img src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" /> skipped <a href="https://example.com/report/#t-4" target="_blank" rel="noopener noreferrer">skipped test</a> (0s)
+- <img src="https://allurecharts.qameta.workers.dev/dot?type=unknown&size=8" /> unknown <a href="https://example.com/report/#t-5" target="_blank" rel="noopener noreferrer">unknown test</a> (80ms)"
+`;
+
+exports[`test-line rendering > empty list produces a snapshot 1`] = `""`;
+
+exports[`test-line rendering > tests with remote links render with anchor tags 1`] = `
+"- <img src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" /> passed <a href="https://example.com/report/#test-1" target="_blank" rel="noopener noreferrer">should pass</a> (100ms)
+- <img src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" /> failed <a href="https://example.com/report/#test-2" target="_blank" rel="noopener noreferrer">should fail</a> (150ms)"
+`;
+
+exports[`test-line rendering > tests without remote links render as plain lines 1`] = `
+"- <img src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" /> passed should pass (100ms)
+- <img src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" /> failed should fail (150ms)"
+`;

@@ -52,22 +52,35 @@ Add this action to your workflow after your test execution step:
 | Input | Description | Required | Default |
 |-------|-------------|----------|---------|
 | `report-directory` | Directory path containing Allure Report data | No | `./allure-report` |
-| `remote-href` | Base URL where the published Allure report is hosted (e.g. GitHub Pages). Used to render `View` links and per-summary links in the PR comment. | No | `""` |
-| `github-token` | GitHub token for PR comment operations | No | `${{ github.token }}` |
-| `sections` | Optional collapsible section comments to publish alongside the summary table. Supported values: `new`, `flaky`, `retry`, or `all`. Accepts comma- or newline-separated values. | No | `""` |
+| `remote-href` | Base URL where the published report is hosted (e.g. GitHub Pages). Enables `View` links and per-test deep links in comments. | No | `""` |
+| `github-token` | GitHub token for posting comments and creating check runs | No | `${{ github.token }}` |
+| `pr-number` | PR number to comment on when triggered outside a `pull_request` event (e.g. `issue_comment`, `workflow_run`). Ignored when the `pull_request` event payload is already present. | No | `""` |
+| `head-sha` | Commit SHA for GitHub check runs. Only needed when `pr-number` is used on a non-`pull_request` trigger. | No | `""` |
+| `sections` | Extra collapsible comments to post alongside the summary table. Accepts `new`, `flaky`, `retry`, or `all` — comma- or newline-separated. | No | `""` |
+| `debug` | Print full diagnostic output to the workflow log — discovered files, resolved inputs, check run details, and quality gate parse results. | No | `false` |
 
-### Allure Configuration
+### Non-pull request workflows
 
-This action reads configuration from your `allurerc.js` or `allurerc.mjs` file. The `output` field specifies where to look for generated reports.
+For workflows triggered by `issue_comment`, `workflow_dispatch`, or `workflow_run`, pass `pr-number` so the action knows where to post. Add `head-sha` when check runs should be attached to the PR head commit instead of the triggering event SHA.
 
-#### Example Configuration
+For `issue_comment`, `${{ github.sha }}` resolves to the default branch — look up the PR head first:
 
-```javascript
-import { defineConfig } from "allure";
+```yaml
+- name: Resolve PR head SHA
+  id: pr
+  env:
+    GH_TOKEN: ${{ github.token }}
+    PR_NUMBER: ${{ github.event.issue.number }}
+  run: |
+    head_sha="$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)"
+    echo "head-sha=$head_sha" >> "$GITHUB_OUTPUT"
 
-export default defineConfig({
-  output: "allure-report",
-});
+- uses: step-security/allure-action@v0
+  with:
+    report-directory: "./allure-report"
+    github-token: ${{ github.token }}
+    pr-number: ${{ github.event.issue.number }}
+    head-sha: ${{ steps.pr.outputs.head-sha }}
 ```
 
 ### Remote Report Integration
@@ -159,12 +172,6 @@ npm run build
 
 ```bash
 npm test
-```
-
-### Local Testing
-
-```bash
-npm run dev
 ```
 
 ## License

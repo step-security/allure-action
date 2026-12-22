@@ -2,16 +2,16 @@
   "$schema": "https://json.schemastore.org/tsconfig",
   "compilerOptions": {
     "strict": true,
-    "sourceMap": false,
     "esModuleInterop": true,
     "removeComments": true,
-    "declaration": false,
+    "declaration": true,
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "target": "ES2024",
+    "target": "ES2020",
+    "lib": ["ES2023"],
+    "rootDir": "./src",
     "outDir": "./dist",
     "skipLibCheck": true
   },
-  "include": ["src/**/*", "test/**/*", "*.ts", "*.mjs", "*.cjs"],
-  "exclude": ["node_modules", "dist"]
+  "include": ["src/**/*"]
 }
