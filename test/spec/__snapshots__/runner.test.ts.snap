@@ -1,0 +1,81 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`report processing > generates a single summary comment from multiple summary files 1`] = `
+"<!-- allure-report-summary -->
+# Allure Report Summary
+
+| &nbsp;&nbsp;&nbsp;&nbsp; | Environment | Duration | Stats | New | Flaky | Retry |
+| --- | --- | --- | --- | --- | --- | --- |
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=1&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | All tests | 5s | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1<br><img alt="Skipped tests" src="https://allurecharts.qameta.workers.dev/dot?type=skipped&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 |
+
+**Reports:** <a href="https://example.com/report/">Test Suite 2</a>
+"
+`;
+
+exports[`report processing > generates and posts a markdown summary table from summary files 1`] = `
+"<!-- allure-report-summary -->
+# Allure Report Summary
+
+| &nbsp;&nbsp;&nbsp;&nbsp; | Environment | Duration | Stats | New | Flaky | Retry |
+| --- | --- | --- | --- | --- | --- | --- |
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=2&broken=1&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | All tests | 5s | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;2<br><img alt="Broken tests" src="https://allurecharts.qameta.workers.dev/dot?type=broken&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 0 |
+"
+`;
+
+exports[`report processing > posts a section comment listing flaky tests when present 1`] = `
+"<!-- allure-report-summary -->
+# Allure Report Summary
+
+| &nbsp;&nbsp;&nbsp;&nbsp; | Environment | Duration | Stats | New | Flaky | Retry |
+| --- | --- | --- | --- | --- | --- | --- |
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=1&broken=0&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | All tests | 5s | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 1 | 0 |
+
+**Reports:** <a href="https://example.com/report/">Test Suite 2</a>
+"
+`;
+
+exports[`report processing > posts a section comment listing new tests when present 1`] = `
+"<!-- allure-report-summary -->
+# Allure Report Summary
+
+| &nbsp;&nbsp;&nbsp;&nbsp; | Environment | Duration | Stats | New | Flaky | Retry |
+| --- | --- | --- | --- | --- | --- | --- |
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=1&broken=0&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | All tests | 5s | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;1 | 1 | 0 | 0 |
+
+**Reports:** <a href="https://example.com/report/">Test Suite 1</a>
+"
+`;
+
+exports[`report processing > posts a section comment listing retry tests when present 1`] = `
+"<!-- allure-report-summary -->
+# Allure Report Summary
+
+| &nbsp;&nbsp;&nbsp;&nbsp; | Environment | Duration | Stats | New | Flaky | Retry |
+| --- | --- | --- | --- | --- | --- | --- |
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=1&broken=0&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | All tests | 5s | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;1 | 0 | 0 | 1 |
+
+**Reports:** <a href="https://example.com/report/">Test Suite 1</a>
+"
+`;
+
+exports[`report processing > snapshot for a report without a remote link 1`] = `
+"<!-- allure-report-summary -->
+# Allure Report Summary
+
+| &nbsp;&nbsp;&nbsp;&nbsp; | Environment | Duration | Stats | New | Flaky | Retry |
+| --- | --- | --- | --- | --- | --- | --- |
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=1&broken=0&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | All tests | 5s | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;1 | 1 | 0 | 0 |
+"
+`;
+
+exports[`report processing > snapshot when new, flaky, and retry tests are all present 1`] = `
+"<!-- allure-report-summary -->
+# Allure Report Summary
+
+| &nbsp;&nbsp;&nbsp;&nbsp; | Environment | Duration | Stats | New | Flaky | Retry |
+| --- | --- | --- | --- | --- | --- | --- |
+| <img src="https://allurecharts.qameta.workers.dev/pie?passed=10&failed=1&broken=0&skipped=0&unknown=0&size=32" width="28px" height="28px" />&nbsp;&nbsp;&nbsp;&nbsp; | All tests | 5s | <img alt="Passed tests" src="https://allurecharts.qameta.workers.dev/dot?type=passed&size=8" width="8" height="8" />&#8288;&nbsp;10<br><img alt="Failed tests" src="https://allurecharts.qameta.workers.dev/dot?type=failed&size=8" width="8" height="8" />&#8288;&nbsp;1 | 1 | 1 | 1 |
+
+**Reports:** <a href="https://example.com/report/">Test Suite 1</a>
+"
+`;

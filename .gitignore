@@ -2,13 +2,12 @@
 .allure
 
 # yarn
-.yarn/*
-!.yarn/cache
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/sdks
-!.yarn/versions
+.yarn
+
+#IDEA Files
+.idea
+*.iml
+*.ipr
 
 #Eclipse files
 *.settings
@@ -34,7 +33,6 @@ dist-tests
 schema
 build
 **/allure-results
-**/allure-report
 **/.nyc_output
 **/package.tgz
 **/wallaby.js
@@ -44,3 +42,5 @@ build
 .cursorrules
 .cursorignore
 .cursorindexingignore
+
+dist/**/*.d.ts

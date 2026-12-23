@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-export const octokitMock = {
+export const gh = {
   rest: {
     issues: {
       createComment: vi.fn(),

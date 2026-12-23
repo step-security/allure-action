@@ -18,10 +18,22 @@ inputs:
     description: "GitHub authentication token used for posting comments to pull requests and creating check runs"
     required: false
     default: "${{ github.token }}"
-  sections:
-    description: "Optional collapsible section comments to publish alongside the summary table. Supported values: `new`, `flaky`, `retry`, or `all`. Accepts comma- or newline-separated values."
+  pr-number:
+    description: "Target pull request number for comment posting. Required when the workflow runs outside a pull_request event (e.g. issue_comment, workflow_run). Ignored if the pull_request event payload is already present."
     required: false
     default: ""
+  head-sha:
+    description: "SHA of the commit to associate with GitHub check runs. Only relevant when pr-number is supplied on a non-pull_request event trigger."
+    required: false
+    default: ""
+  sections:
+    description: "Extra collapsible comment blocks to append below the summary table. Accepts new, flaky, retry, or all — comma- or newline-separated."
+    required: false
+    default: ""
+  debug:
+    description: "Enable additional diagnostic logging."
+    required: false
+    default: "false"
 
 runs:
   using: "node24"

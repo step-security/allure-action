@@ -1,26 +1,14 @@
 [[IgnoredVulns]]
-id = "GHSA-vfj7-8cjw-p6xm"
-reason = "braces is a dev dependency and is not used at runtime"
-
-[[IgnoredVulns]]
-id = "GHSA-hp3w-g68c-fv3c"
-reason = "sprintf-js is a dev dependency and is not used at runtime"
-
-# Vulnerabilities in dev-only transitive dependencies (jest -> glob, minimatch).
-# These packages are never bundled into dist/ and do not affect the action runtime.
-
-[[IgnoredVulns]]
 id = "GHSA-qxr8-q827-836c"
-reason = "glob is a transitive dep of jest (dev-only), not bundled into dist"
+reason = "glob is bundled via @allurereport/ci but the vulnerability affects user-controlled ignore patterns which the action never supplies — glob is called with static hardcoded patterns only"
 
-[[IgnoredVulns]]
-id = "GHSA-c6wh-w8c3-cv3g"
-reason = "glob is a transitive dep of jest (dev-only), not bundled into dist"
+# minimatch is pulled in by @allurereport/ci -> glob -> minimatch but is tree-shaken
+# out of dist/index.js (confirmed: zero occurrences in bundle). Cannot affect action runtime.
 
 [[IgnoredVulns]]
 id = "GHSA-c859-jr93-m5j4"
-reason = "minimatch is a transitive dep of jest/ts-jest (dev-only), not bundled into dist"
+reason = "minimatch is a transitive dep of @allurereport/ci via glob but is not present in the bundled dist/index.js and cannot affect action runtime"
 
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
-reason = "minimatch is a transitive dep of jest/ts-jest (dev-only), not bundled into dist
+reason = "minimatch is a transitive dep of @allurereport/ci via glob but is not present in the bundled dist/index.js and cannot affect action runtime"
