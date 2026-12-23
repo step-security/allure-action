@@ -37,6 +37,7 @@ export default defineConfig({
       "fast-glob",
       "d3-shape",
       "lodash.chunk",
+      "axios",
     ],
   },
   clean: true,
